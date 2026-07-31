@@ -1,41 +1,22 @@
 package main
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	"hello.com/internal/config"
+	"hello.com/internal/database"
+	"hello.com/internal/models"
+	"hello.com/internal/routes"
 )
 
 func main() {
-	// Crear el router
-	router := setupRouter()
+	config := config.Load()
+	database.Connect(config.DBName)
 
-	// Iniciar servidor
-	router.Run(":8080")
-}
+	database.DB.AutoMigrate(&models.User{})
 
-func setupRouter() *gin.Engine {
 	router := gin.Default()
 
-	// Configurar rutas
-	router.GET("/", helloWorld)
-	router.GET("/ping", ping)
+	routes.Setup(router)
 
-	return router
-}
-
-// Handler para la ruta principal
-func helloWorld(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"message": "¡Hola Mundo desde Gin!",
-		"status":  "success",
-	})
-}
-
-// Handler adicional de ejemplo
-func ping(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
-		"message": "pong",
-		"status":  "success",
-	})
+	router.Run(":" + config.Port)
 }
